@@ -1,0 +1,102 @@
+<div class="page-header">
+  <h2>Vehiculos</h2>
+  <button class="btn btn-primary" (click)="newVehicle()">+ Nuevo vehiculo</button>
+</div>
+
+@if (message()) { <p class="success">{{ message() }}</p> }
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+@if (showForm()) {
+  <div class="card">
+    <h3>{{ editingId() ? 'Editar vehiculo' : 'Nuevo vehiculo' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+      <div>
+        <label>Placa</label>
+        <input type="text" formControlName="plate" [class.invalid]="isInvalid('plate')" />
+      </div>
+      <div>
+        <label>Categoria</label>
+        <select formControlName="categoryId" (change)="onCategoryChange()" [class.invalid]="isInvalid('categoryId')">
+          <option [ngValue]="null">-- Selecciona --</option>
+          @for (cat of categories(); track cat.id) {
+            <option [ngValue]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label>Marca</label>
+        <input type="text" formControlName="brand" [class.invalid]="isInvalid('brand')" />
+      </div>
+      <div>
+        <label>Modelo</label>
+        <input type="text" formControlName="model" [class.invalid]="isInvalid('model')" />
+      </div>
+      <div>
+        <label>Año</label>
+        <input type="number" formControlName="year" [class.invalid]="isInvalid('year')" />
+      </div>
+      <div>
+        <label>Color</label>
+        <input type="text" formControlName="color" [class.invalid]="isInvalid('color')" />
+      </div>
+      <div>
+        <label>Tarifa diaria (si se deja vacia se usa la de la categoria)</label>
+        <input type="number" formControlName="dailyRate" [class.invalid]="isInvalid('dailyRate')" />
+      </div>
+      <div class="actions col-2">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <button type="button" class="btn" (click)="cancel()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<div class="card">
+  <div class="filters">
+    <span>Filtrar:</span>
+    <button class="btn btn-small" [class.btn-primary]="statusFilter === ''" (click)="filter('')">Todos</button>
+    <button class="btn btn-small" [class.btn-primary]="statusFilter === 'DISPONIBLE'" (click)="filter('DISPONIBLE')">Disponibles</button>
+    <button class="btn btn-small" [class.btn-primary]="statusFilter === 'RENTADO'" (click)="filter('RENTADO')">Rentados</button>
+    <button class="btn btn-small" [class.btn-primary]="statusFilter === 'EN_MANTENIMIENTO'" (click)="filter('EN_MANTENIMIENTO')">En mantenimiento</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Placa</th>
+        <th>Vehiculo</th>
+        <th>Año</th>
+        <th>Color</th>
+        <th>Categoria</th>
+        <th>Tarifa/dia</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (v of vehicles(); track v.id) {
+        <tr>
+          <td>{{ v.plate }}</td>
+          <td>{{ v.brand }} {{ v.model }}</td>
+          <td>{{ v.year }}</td>
+          <td>{{ v.color }}</td>
+          <td>{{ v.categoryName }}</td>
+          <td>{{ v.dailyRate | currency:'MXN':'symbol-narrow' }}</td>
+          <td><span class="badge" [class]="'badge ' + v.status">{{ v.status }}</span></td>
+          <td class="actions">
+            <button class="btn btn-small" (click)="edit(v)">Editar</button>
+            @if (v.status === 'DISPONIBLE') {
+              <button class="btn btn-small btn-warning" (click)="changeStatus(v, 'EN_MANTENIMIENTO')">A mantenimiento</button>
+            }
+            @if (v.status === 'EN_MANTENIMIENTO') {
+              <button class="btn btn-small btn-success" (click)="changeStatus(v, 'DISPONIBLE')">Marcar disponible</button>
+            }
+            <button class="btn btn-small btn-danger" (click)="remove(v)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8" class="muted">No hay vehiculos</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,14 @@
+<nav class="navbar">
+  <span class="brand">RentaCar</span>
+  <a routerLink="/rentas" routerLinkActive="active">Rentas</a>
+  <a routerLink="/clientes" routerLinkActive="active">Clientes</a>
+  <a routerLink="/vehiculos" routerLinkActive="active">Vehiculos</a>
+  <a routerLink="/reportes" routerLinkActive="active">Reportes</a>
+  <span class="spacer"></span>
+  <span class="user">{{ authService.user()?.fullName }} ({{ authService.user()?.employeeNumber }})</span>
+  <button class="btn btn-light" (click)="logout()">Salir</button>
+</nav>
+
+<main class="content">
+  <router-outlet />
+</main>

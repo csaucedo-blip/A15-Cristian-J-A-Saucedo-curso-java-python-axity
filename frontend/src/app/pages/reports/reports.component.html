@@ -1,0 +1,112 @@
+<div class="page-header">
+  <h2>Reportes</h2>
+</div>
+
+<div class="tabs">
+  <button class="btn" [class.btn-primary]="tab() === 'rentas'" (click)="showTab('rentas')">Rentas realizadas</button>
+  <button class="btn" [class.btn-primary]="tab() === 'activas'" (click)="showTab('activas')">Rentas activas</button>
+  <button class="btn" [class.btn-primary]="tab() === 'disponibilidad'" (click)="showTab('disponibilidad')">Disponibilidad</button>
+</div>
+
+@if (error()) { <p class="error">{{ error() }}</p> }
+
+<!-- Rentas realizadas -->
+@if (tab() === 'rentas') {
+  <div class="card">
+    <div class="filters">
+      <span>Del</span> <input type="date" #from />
+      <span>al</span> <input type="date" #to />
+      <button class="btn btn-small btn-primary" (click)="loadRentals(from.value, to.value)">Filtrar</button>
+      <button class="btn btn-small" (click)="from.value = ''; to.value = ''; loadRentals('', '')">Ver todas</button>
+    </div>
+
+    @if (rentalsReport(); as rep) {
+      <div class="stats">
+        <div class="stat"><span>{{ rep.totalRentals }}</span>Total de rentas</div>
+        <div class="stat"><span>{{ rep.activeRentals }}</span>Activas</div>
+        <div class="stat"><span>{{ rep.finishedRentals }}</span>Finalizadas</div>
+        <div class="stat"><span>{{ rep.totalIncome | currency:'MXN':'symbol-narrow' }}</span>Ingresos (finalizadas)</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>#</th><th>Cliente</th><th>Vehiculo</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Total</th><th>Empleado</th></tr>
+        </thead>
+        <tbody>
+          @for (r of rep.rentals; track r.id) {
+            <tr>
+              <td>{{ r.id }}</td>
+              <td>{{ r.customerName }}</td>
+              <td>{{ r.vehicleDescription }} ({{ r.plate }})</td>
+              <td>{{ r.startDate }}</td>
+              <td>{{ r.returnDate ?? r.endDate }}</td>
+              <td><span [class]="'badge ' + r.status">{{ r.status }}</span></td>
+              <td>{{ (r.finalTotal ?? r.estimatedTotal) | currency:'MXN':'symbol-narrow' }}</td>
+              <td>{{ r.employeeNumber }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="muted">No hay rentas en ese periodo</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+}
+
+<!-- Rentas activas -->
+@if (tab() === 'activas') {
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Cliente</th><th>Vehiculo</th><th>Inicio</th><th>Fin programado</th><th>Estimado</th></tr>
+      </thead>
+      <tbody>
+        @for (r of activeRentals(); track r.id) {
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.customerName }}</td>
+            <td>{{ r.vehicleDescription }} ({{ r.plate }})</td>
+            <td>{{ r.startDate }}</td>
+            <td>{{ r.endDate }}</td>
+            <td>{{ r.estimatedTotal | currency:'MXN':'symbol-narrow' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">No hay rentas activas</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- Disponibilidad -->
+@if (tab() === 'disponibilidad') {
+  @if (availability(); as av) {
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><span>{{ av.totalVehicles }}</span>Total flotilla</div>
+        <div class="stat green"><span>{{ av.available }}</span>Disponibles</div>
+        <div class="stat blue"><span>{{ av.rented }}</span>Rentados</div>
+        <div class="stat orange"><span>{{ av.inMaintenance }}</span>En mantenimiento</div>
+      </div>
+
+      <h3>Vehiculos disponibles</h3>
+      <table>
+        <thead>
+          <tr><th>Placa</th><th>Vehiculo</th><th>Categoria</th><th>Tarifa/dia</th></tr>
+        </thead>
+        <tbody>
+          @for (v of av.availableVehicles; track v.id) {
+            <tr>
+              <td>{{ v.plate }}</td>
+              <td>{{ v.brand }} {{ v.model }} {{ v.year }}</td>
+              <td>{{ v.categoryName }}</td>
+              <td>{{ v.dailyRate | currency:'MXN':'symbol-narrow' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="muted">No hay vehiculos disponibles</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
